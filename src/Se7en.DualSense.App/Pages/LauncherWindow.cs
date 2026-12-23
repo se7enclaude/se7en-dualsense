@@ -31,6 +31,8 @@ public sealed class LauncherWindow : Window
     private int _index;
     private bool _launching;
 
+    internal static Window? Current => _open;
+
     /// <summary>Ouvre le lanceur (ou le referme s'il est déjà ouvert).</summary>
     public static void Toggle()
     {
@@ -47,49 +49,75 @@ public sealed class LauncherWindow : Window
         ResizeMode = ResizeMode.NoResize;
         WindowState = WindowState.Maximized;
         Topmost = true;
-        Background = new SolidColorBrush(Color.FromRgb(0x0B, 0x0B, 0x0E));
-        Foreground = Brushes.White;
+        // Écran de la console : toujours la palette sombre, avec l'accent choisi
+        Resources.MergedDictionaries.Add(ThemeManager.ConsoleResources());
+        SetResourceReference(BackgroundProperty, "Surface.Page");
+        SetResourceReference(ForegroundProperty, "Text.Primary");
         SetResourceReference(FontFamilyProperty, "Font.Sans");
 
-        var root = new DockPanel { Margin = new Thickness(72, 48, 72, 36) };
+        var root = new DockPanel();
 
-        // En-tête : marque, titre du jeu sélectionné, heure
-        var head = new DockPanel { Margin = new Thickness(0, 0, 0, 28) };
-        _clock.FontSize = 22;
-        _clock.Opacity = 0.7;
-        _clock.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Mono");
+        // Barre système : voyant, marque, titre du jeu sélectionné, heure
+        var head = new DockPanel { Margin = new Thickness(56, 40, 56, 18) };
+        _clock.FontSize = 28;
+        _clock.VerticalAlignment = VerticalAlignment.Center;
+        _clock.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Display");
         DockPanel.SetDock(_clock, Dock.Right);
         head.Children.Add(_clock);
-        var brand = new TextBlock { Text = "se7en", FontSize = 30, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 28, 0) };
-        brand.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Brand");
+        var brand = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 40, 0) };
+        var power = new System.Windows.Shapes.Ellipse { Width = 10, Height = 10, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
+        power.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "Accent");
+        power.SetResourceReference(EffectProperty, "Shadow.Glow");
+        brand.Children.Add(power);
+        foreach (var (word, res) in new[] { ("SE7EN", "Text.Primary"), ("LANCEUR", "Text.Accent") })
+        {
+            var t = new TextBlock { Text = word, FontSize = 24, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+            t.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Display");
+            t.SetResourceReference(TextBlock.ForegroundProperty, res);
+            brand.Children.Add(t);
+        }
         head.Children.Add(brand);
         var titles = new StackPanel();
-        _title.FontSize = 40;
+        _title.FontSize = 56;
         _title.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Display");
         _title.TextTrimming = TextTrimming.CharacterEllipsis;
         _subtitle.FontSize = 15;
-        _subtitle.Opacity = 0.6;
+        _subtitle.FontWeight = FontWeights.SemiBold;
+        _subtitle.Margin = new Thickness(0, 4, 0, 0);
+        _subtitle.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
         titles.Children.Add(_title);
         titles.Children.Add(_subtitle);
         head.Children.Add(titles);
         DockPanel.SetDock(head, Dock.Top);
         root.Children.Add(head);
 
-        // Pied : aide des boutons
-        var hints = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 24, 0, 0) };
-        foreach (var (glyph, label) in new[] { ("✕", "Lancer"), ("○", "Fermer"), ("△", "Actualiser") })
-        {
-            var g = new TextBlock { Text = glyph, Foreground = Brushes.White, FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            g.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Glyph");
-            hints.Children.Add(new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(17), Background = new SolidColorBrush(Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF)), Child = g });
-            hints.Children.Add(new TextBlock { Text = label, FontSize = 15, Opacity = 0.75, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 32, 0) });
-        }
-        DockPanel.SetDock(hints, Dock.Bottom);
-        root.Children.Add(hints);
+        // Bas de l'écran : les touches
+        var hints = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(56, 0, 56, 0) };
+        hints.Children.Add(Ui.Hint("Lancer", true, "✕"));
+        hints.Children.Add(Ui.Hint("Fermer", false, "○"));
+        hints.Children.Add(Ui.Hint("Actualiser", false, "△"));
+        hints.Children.Add(Ui.Hint("Choisir", false, "←", "→"));
+        var bar = new Border { Height = 52, BorderThickness = new Thickness(0, 1, 0, 0), Child = hints };
+        bar.SetResourceReference(Border.BackgroundProperty, "Shell.Bar");
+        bar.SetResourceReference(Border.BorderBrushProperty, "Border.Hairline");
+        DockPanel.SetDock(bar, Dock.Bottom);
+        root.Children.Add(bar);
 
-        _scroll = new ScrollViewer { Content = _grid, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Focusable = false };
+        _scroll = new ScrollViewer { Content = _grid, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Focusable = false, Padding = new Thickness(40, 20, 40, 20) };
         root.Children.Add(_scroll);
-        Content = root;
+
+        // Fond : nuit graphite, trame de points, halo de l'accent qui monte du sol
+        var stage = new Grid();
+        var ambient = new Border();
+        ambient.SetResourceReference(Border.BackgroundProperty, "Surface.Ambient");
+        var dots = new System.Windows.Shapes.Rectangle { Fill = Ui.DotGrid(Color.FromArgb(0x12, 0xFF, 0xFF, 0xFF)), IsHitTestVisible = false };
+        var halo = new System.Windows.Shapes.Rectangle { IsHitTestVisible = false };
+        halo.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "Accent.Halo");
+        stage.Children.Add(ambient);
+        stage.Children.Add(dots);
+        stage.Children.Add(halo);
+        stage.Children.Add(root);
+        Content = stage;
 
         var tick = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         tick.Tick += (_, _) => _clock.Text = DateTime.Now.ToString("HH:mm");
@@ -152,21 +180,22 @@ public sealed class LauncherWindow : Window
             // Pas de jaquette : nom du jeu sur fond dégradé
             var text = new TextBlock
             {
-                Text = g.Name.ToUpperInvariant(), FontSize = 26, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White,
+                Text = g.Name.ToUpperInvariant(), FontSize = 26, TextWrapping = TextWrapping.Wrap,
                 VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(18), LineHeight = 28, LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
             };
             text.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Display");
             content = new Grid
             {
-                Background = new LinearGradientBrush(Color.FromRgb(0x2A, 0x2A, 0x33), Color.FromRgb(0x14, 0x14, 0x18), 90),
+                // Coque de cartouche : dégradé graphite (.shell de Seventh OS)
+                Background = new LinearGradientBrush(Color.FromRgb(0x2A, 0x2E, 0x38), Color.FromRgb(0x10, 0x12, 0x17), 70),
                 Children = { text },
             };
         }
         var card = new Border
         {
-            Width = CardW, Height = CardH, Margin = new Thickness(14), CornerRadius = new CornerRadius(14),
-            BorderThickness = new Thickness(3), BorderBrush = Brushes.Transparent, ClipToBounds = true,
-            Child = new Border { CornerRadius = new CornerRadius(11), ClipToBounds = true, Child = content },
+            Width = CardW, Height = CardH, Margin = new Thickness(14), CornerRadius = new CornerRadius(18),
+            BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent, ClipToBounds = true,
+            Child = new Border { CornerRadius = new CornerRadius(16), ClipToBounds = true, Child = content },
             RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new ScaleTransform(1, 1), Opacity = 0.72, Cursor = Cursors.Hand,
         };
         card.MouseLeftButtonUp += (_, _) => { Select(_cards.FindIndex(c => c.Card == card), true); Launch(); };
@@ -177,19 +206,20 @@ public sealed class LauncherWindow : Window
     {
         if (_cards.Count == 0) return;
         index = Math.Clamp(index, 0, _cards.Count - 1);
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        // La cartouche choisie se soulève avec un léger rebond (--spring de la console)
+        var ease = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.45 };
         for (int i = 0; i < _cards.Count; i++)
         {
             var card = _cards[i].Card;
             bool sel = i == index;
-            double scale = sel ? 1.08 : 1;
+            double scale = sel ? 1.1 : 1;
             var st = (ScaleTransform)card.RenderTransform;
-            var d = TimeSpan.FromMilliseconds(animate ? 180 : 0);
+            var d = TimeSpan.FromMilliseconds(animate ? 320 : 0);
             st.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scale, d) { EasingFunction = ease });
             st.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scale, d) { EasingFunction = ease });
             card.BeginAnimation(OpacityProperty, new DoubleAnimation(sel ? 1 : 0.62, d));
             if (sel) card.SetResourceReference(Border.BorderBrushProperty, "Accent"); else card.BorderBrush = Brushes.Transparent;
-            card.Effect = sel ? new DropShadowEffect { Color = (Color)FindResource("Color.Accent"), BlurRadius = 40, ShadowDepth = 0, Opacity = 0.7 } : null;
+            card.Effect = sel ? new DropShadowEffect { Color = (Color)FindResource("Color.Accent"), BlurRadius = 40, ShadowDepth = 0, Opacity = 0.55 } : null;
         }
         _index = index;
         var g = _cards[index].Game;

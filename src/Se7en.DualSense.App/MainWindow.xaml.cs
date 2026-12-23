@@ -38,6 +38,7 @@ public partial class MainWindow : Window, IShell
     private readonly SettingsPage _settings;
     private Ellipse? _driftDot;
     private string _current = "home";
+    private string _previous = "home";
     private readonly TrayService? _tray;
     private OverlayWindow? _overlay;
     private bool _quitting;
@@ -62,6 +63,7 @@ public partial class MainWindow : Window, IShell
         _pages["settings"] = _settings;
 
         BuildNav();
+        BuildHints();
         PageHost.Content = _home;
         _home.NavigateRequested += Navigate;
 
@@ -112,6 +114,9 @@ public partial class MainWindow : Window, IShell
         RefreshSlotChips();
         OnDeviceChanged(c.Device);
         OnProfileChanged(c.ActiveProfile);
+
+        if (App.CaptureDir is { } captureDir)
+            Loaded += (_, _) => RunCaptureTour(captureDir);
 
         PreviewKeyDown += OnShortcut;
         SizeChanged += (_, _) => UpdateCompactLayout();
@@ -221,6 +226,16 @@ public partial class MainWindow : Window, IShell
         _navItems["home"].IsChecked = true;
     }
 
+    /// <summary>Barre du bas : les touches de la manette et du clavier, comme sur la console Seventh OS.</summary>
+    private void BuildHints()
+    {
+        HintKeys.Children.Add(Ui.Hint("Valider", true, "✕"));
+        HintKeys.Children.Add(Ui.Hint("Retour", false, "○"));
+        HintKeys.Children.Add(Ui.Hint("Onglets", false, "L1", "R1"));
+        HintRight.Children.Add(Ui.Hint("Recherche", false, "CTRL", "K"));
+        HintRight.Children.Add(Ui.Hint("Onglet", false, "CTRL", "1…9").With(h => h.Margin = new Thickness(0)));
+    }
+
     public void Navigate(string page)
     {
         if (_navItems.TryGetValue(page, out var item))
@@ -235,10 +250,14 @@ public partial class MainWindow : Window, IShell
         PageHost.Content = page;
         PageScroll.ScrollToTop();
 
-        // Transition : fondu, puis chaque bloc de la page arrive en cascade (léger glissement vers le haut)
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        PageHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)) { EasingFunction = ease });
-        PageShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(260)) { EasingFunction = ease });
+        // Transition façon console : glissé latéral + fondu (sens de l'onglet), puis les blocs arrivent en cascade
+        var ease = new QuinticEase { EasingMode = EasingMode.EaseOut };
+        int from = Array.FindIndex(Tabs, t => t.Key == _previous), to = Array.FindIndex(Tabs, t => t.Key == key);
+        double dx = from < 0 || to == from ? 0 : to > from ? 28 : -28;
+        _previous = key;
+        PageHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease });
+        PageShift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(dx, 0, TimeSpan.FromMilliseconds(320)) { EasingFunction = ease });
+        PageShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(dx == 0 ? 8 : 0, 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = ease });
         if ((page as UserControl)?.Content is Panel blocks)
         {
             int i = 0;
@@ -246,12 +265,12 @@ public partial class MainWindow : Window, IShell
             {
                 if (block.Visibility != Visibility.Visible) continue;
                 if (i > 7) break;
-                var delay = TimeSpan.FromMilliseconds(40 * i++);
+                var delay = TimeSpan.FromMilliseconds(35 * i++);
                 var shift = block.RenderTransform as TranslateTransform ?? new TranslateTransform();
                 block.RenderTransform = shift;
                 block.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { BeginTime = delay, EasingFunction = ease, FillBehavior = FillBehavior.Stop });
                 block.Opacity = 1;
-                shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(16, 0, TimeSpan.FromMilliseconds(340)) { BeginTime = delay, EasingFunction = ease });
+                shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(320)) { BeginTime = delay, EasingFunction = ease });
             }
         }
 
@@ -317,6 +336,7 @@ public partial class MainWindow : Window, IShell
         SearchButton.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         Sidebar.Margin = new Thickness(compact ? 12 : 16, 24, compact ? 12 : 16, 16);
         PageHost.Margin = new Thickness(compact ? 24 : 40, 8, compact ? 24 : 40, 40);
+        HintRight.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         foreach (var child in Nav.Children)
         {
             if (child is TextBlock { Tag: "section" } header)
@@ -333,7 +353,12 @@ public partial class MainWindow : Window, IShell
     {
         ModalCard.Child = content;
         ModalHost.Visibility = Visibility.Visible;
-        ModalHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
+        // « pop » de Seventh OS : translateY(14) scale(.98) → posé, 300 ms
+        var ease = new QuinticEase { EasingMode = EasingMode.EaseOut };
+        ModalHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
+        ModalScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.98, 1, TimeSpan.FromMilliseconds(300)) { EasingFunction = ease });
+        ModalScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.98, 1, TimeSpan.FromMilliseconds(300)) { EasingFunction = ease });
+        ModalShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = ease });
     }
 
     public void CloseModal()

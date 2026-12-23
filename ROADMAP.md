@@ -85,3 +85,10 @@ Légende : ✅ fait · 🧪 fait, à tester en jeu · ⬜ à faire
 - ✅ Recherche rapide (Ctrl + K) : onglets, réglages, profils, modes, actions
 - ✅ Logo « 7 » dans la famille des applis se7en · nettoyage avant désinstallation (`--uninstall-cleanup`)
 - ✅ Installation de HidHide : vérification de signature via Windows (signature horodatée acceptée)
+
+## Version 0.8
+- ✅ Nouvelle interface façon console, commune aux applis Seventh OS : nuit graphite à trame de points, halo citron qui monte du sol, Anton + Manrope embarquées
+- ✅ Boutons « touches » en relief qui s'enfoncent, cartes arrondies, tuile de mode choisie qui se soulève, focus clavier / manette agrandi avec liseré et halo
+- ✅ Barre de touches en bas de l'écran (✕ valider, ○ retour, L1 / R1 onglets, Ctrl + K) · transitions d'onglet en glissé + fondu, fenêtres qui apparaissent en « pop »
+- ✅ Lanceur plein écran, clavier virtuel, écran d'ouverture et notifications redessinés · thème sombre et accent citron par défaut (le clair reste disponible)
+- ✅ Vérification visuelle : `--demo --capture=dossier` photographie chaque écran en PNG

@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:Se7en.DualSense.App.Controls">
     <UserControl.Resources>
-        <!-- Tuile de mode de sortie : icône, nom, description ; la tuile choisie passe en encre -->
+        <!-- Tuile de mode de sortie (cartouche de la console) : la tuile choisie se soulève, liseré et halo de l'accent -->
         <Style x:Key="ModeTile" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
@@ -12,8 +12,14 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bd" CornerRadius="18" Padding="18,16" Background="{DynamicResource Surface.Card}"
-                                BorderBrush="{DynamicResource Border.Hairline}" BorderThickness="1">
+                        <Border x:Name="Bd" CornerRadius="18" Padding="18,16" Background="{DynamicResource Shell.Card}"
+                                BorderBrush="{DynamicResource Border.Hairline}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="Grow" />
+                                    <TranslateTransform x:Name="Rise" />
+                                </TransformGroup>
+                            </Border.RenderTransform>
                             <DockPanel>
                                 <Border x:Name="Chip" DockPanel.Dock="Top" Width="40" Height="40" CornerRadius="12" HorizontalAlignment="Left"
                                         Background="{DynamicResource Surface.Inset}" Margin="0,0,0,14">
@@ -29,10 +35,27 @@
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Surface.Raised}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Ink}" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Ink}" />
-                                <!-- Le contenu (logique) hérite du Foreground du bouton -->
-                                <Setter Property="Foreground" Value="{DynamicResource OnInk}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1.03" Duration="0:0:0.34" EasingFunction="{StaticResource Ease.Spring}" />
+                                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1.03" Duration="0:0:0.34" EasingFunction="{StaticResource Ease.Spring}" />
+                                            <DoubleAnimation Storyboard.TargetName="Rise" Storyboard.TargetProperty="Y" To="-4" Duration="0:0:0.34" EasingFunction="{StaticResource Ease.Spring}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.22" EasingFunction="{StaticResource Ease.Out}" />
+                                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.22" EasingFunction="{StaticResource Ease.Out}" />
+                                            <DoubleAnimation Storyboard.TargetName="Rise" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.22" EasingFunction="{StaticResource Ease.Out}" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="Bd" Property="Effect" Value="{DynamicResource Shadow.Glow}" />
                                 <Setter TargetName="Chip" Property="Background" Value="{DynamicResource Accent}" />
                                 <Setter TargetName="Ico" Property="Foreground" Value="{DynamicResource OnAccent}" />
                             </Trigger>
@@ -50,7 +73,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="18" Padding="16" Background="{DynamicResource Surface.Card}"
+                        <Border x:Name="Bd" CornerRadius="18" Padding="16" Background="{DynamicResource Shell.Card}"
                                 BorderBrush="{DynamicResource Border.Hairline}" BorderThickness="1">
                             <Border.RenderTransform><TranslateTransform x:Name="Lift" /></Border.RenderTransform>
                             <DockPanel>
@@ -155,12 +178,14 @@
         </ContentControl>
 
         <!-- ───────────── Héros : scène sombre, manette 3D en vedette ───────────── -->
-        <Border CornerRadius="26" Margin="0,0,0,24" Height="430" c:RoundedClip.Radius="26">
+        <!-- Toujours sombre (palette « console » injectée par le code, même en thème clair) -->
+        <Border x:Name="Hero" CornerRadius="26" Margin="0,0,0,24" Height="430" c:RoundedClip.Radius="26"
+                BorderBrush="#14FFFFFF" BorderThickness="1">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#1D1D24" Offset="0" />
-                    <GradientStop Color="#0D0D10" Offset="0.6" />
-                    <GradientStop Color="#08080A" Offset="1" />
+                    <GradientStop Color="#1C1F27" Offset="0" />
+                    <GradientStop Color="#0E1015" Offset="0.6" />
+                    <GradientStop Color="#08090C" Offset="1" />
                 </LinearGradientBrush>
             </Border.Background>
             <Grid>
@@ -182,7 +207,7 @@
 
                 <!-- Colonne gauche : salutation, titre, état, batterie -->
                 <StackPanel Margin="44,40,12,30" VerticalAlignment="Top">
-                    <TextBlock x:Name="Greeting" Text="BONJOUR" FontFamily="{StaticResource Font.Sans}" FontSize="12" FontWeight="SemiBold"
+                    <TextBlock x:Name="Greeting" Text="BONJOUR" FontFamily="{StaticResource Font.Sans}" FontSize="11" FontWeight="ExtraBold"
                                Foreground="{DynamicResource Highlight}" />
                     <TextBlock Text="DUALSENSE" FontFamily="{StaticResource Font.Display}" FontSize="84" Foreground="White"
                                Margin="0,6,0,0" LineHeight="84" LineStackingStrategy="BlockLineHeight" />

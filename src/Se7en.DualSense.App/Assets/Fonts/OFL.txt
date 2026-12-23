@@ -1,5 +1,5 @@
 Anton: Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
-Hanken Grotesk: Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
+Manrope: Copyright 2018 The Manrope Project Authors (https://github.com/sharanda/manrope)
 Geist Mono: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 Syne: Copyright 2019 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)
 

@@ -20,6 +20,9 @@ public partial class App : Application
     /// <summary>Option --page=nom : onglet ouvert au démarrage (home, games, sticks, triggers, mapping, gyro, feedback, diagnostic, settings).</summary>
     public static string? StartPage { get; private set; }
 
+    /// <summary>Option --capture=dossier (avec --demo) : photographie chaque écran en PNG puis quitte (vérification de l'interface).</summary>
+    public static string? CaptureDir { get; private set; }
+
     /// <summary>Option --skip-intro : ouvre directement le tableau de bord.</summary>
     public static bool SkipIntro { get; private set; }
 
@@ -55,6 +58,7 @@ public partial class App : Application
         ControllerService.DemoAllButtons = args.Contains("--demo-all");
         SkipIntro = args.Contains("--skip-intro");
         StartPage = args.FirstOrDefault(a => a.StartsWith("--page="))?.Substring(7);
+        CaptureDir = ControllerService.IsDemo ? args.FirstOrDefault(a => a.StartsWith("--capture="))?.Substring(10).Trim('"') : null;
 
         // HidHide exige les droits administrateur : relance élevée une seule fois au démarrage
         if (!ControllerService.IsDemo && !OutputManager.IsElevated && !args.Contains("--no-elevate")
@@ -83,7 +87,7 @@ public partial class App : Application
         AppDomain.CurrentDomain.ProcessExit += (_, _) => Controller?.Output.EmergencyRestore();
         SessionEnding += (_, _) => Controller?.Output.EmergencyRestore();
 
-        if (AppSettings.Current.Theme != AppTheme.Light)
+        if (AppSettings.Current.Theme != AppTheme.Dark)
             ThemeManager.Apply(AppSettings.Current.Theme);
         else
             ThemeManager.ApplyAccent();

@@ -40,18 +40,27 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="28" Height="56" Padding="30,0" Background="{DynamicResource Highlight}">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="{TemplateBinding Content}" FontFamily="{StaticResource Font.Sans}" FontSize="18" FontWeight="SemiBold"
-                                           Foreground="#111114" VerticalAlignment="Center" />
-                                <c:AxisIcon x:Name="Arrow" Data="{StaticResource Icon.ArrowRight}" Width="19" Height="19" Margin="12,0,0,0" Foreground="#111114">
-                                    <c:AxisIcon.RenderTransform><TranslateTransform x:Name="ArrowShift" /></c:AxisIcon.RenderTransform>
-                                </c:AxisIcon>
-                            </StackPanel>
-                        </Border>
+                        <!-- Bouton principal de la console : plein dans l'accent, posé sur son ombre, halo -->
+                        <Grid Height="56">
+                            <Border CornerRadius="16" Background="{DynamicResource Accent}" Opacity="0.4" Effect="{DynamicResource Shadow.Glow}" Margin="2,6,2,0" />
+                            <Border CornerRadius="16" Background="{DynamicResource Accent.Edge}" Margin="0,4,0,-4" />
+                            <Border x:Name="Bd" CornerRadius="16" Padding="26,0" Background="{DynamicResource Accent}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border CornerRadius="7" Height="24" MinWidth="24" Background="#2E0B0C10" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <TextBlock Text="✕" FontFamily="{StaticResource Font.Sans}" FontWeight="ExtraBold" FontSize="12" Foreground="{DynamicResource OnAccent}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="{TemplateBinding Content}" FontFamily="{StaticResource Font.Sans}" FontSize="17" FontWeight="ExtraBold"
+                                               Foreground="{DynamicResource OnAccent}" VerticalAlignment="Center" />
+                                    <c:AxisIcon x:Name="Arrow" Data="{StaticResource Icon.ArrowRight}" Width="19" Height="19" Margin="12,0,0,0" Foreground="{DynamicResource OnAccent}">
+                                        <c:AxisIcon.RenderTransform><TranslateTransform x:Name="ArrowShift" /></c:AxisIcon.RenderTransform>
+                                    </c:AxisIcon>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="White" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Accent.Hover}" />
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
                                         <Storyboard>
@@ -80,13 +89,22 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="28" Height="56" Padding="26,0" Background="#14FFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1">
-                            <TextBlock Text="{TemplateBinding Content}" FontFamily="{StaticResource Font.Sans}" FontSize="16" FontWeight="Medium"
-                                       Foreground="White" VerticalAlignment="Center" />
-                        </Border>
+                        <!-- Touche graphite en relief -->
+                        <Grid Height="56">
+                            <Border CornerRadius="16" Background="#0A0B0E" Margin="0,4,0,-4" />
+                            <Border x:Name="Bd" CornerRadius="16" Padding="24,0" BorderBrush="#21FFFFFF" BorderThickness="1">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#252934" Offset="0" />
+                                        <GradientStop Color="#1C1F27" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <TextBlock Text="{TemplateBinding Content}" FontFamily="{StaticResource Font.Sans}" FontSize="16" FontWeight="ExtraBold"
+                                           Foreground="#F3F4F7" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF" />
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="#66FFFFFF" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -108,13 +126,28 @@
     </UserControl.Resources>
 
     <Grid x:Name="Root">
+        <!-- Nuit graphite de la console, trame de points très fine -->
         <Grid.Background>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#17171D" Offset="0" />
-                <GradientStop Color="#0B0B0E" Offset="0.55" />
-                <GradientStop Color="#060608" Offset="1" />
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#0C0E13" Offset="0" />
+                <GradientStop Color="#07080B" Offset="0.55" />
+                <GradientStop Color="#0A0B0F" Offset="1" />
             </LinearGradientBrush>
         </Grid.Background>
+        <Rectangle IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <DrawingBrush TileMode="Tile" Viewport="0,0,22,22" ViewportUnits="Absolute" Viewbox="0,0,22,22" ViewboxUnits="Absolute" Stretch="None">
+                    <DrawingBrush.Drawing>
+                        <DrawingGroup>
+                            <GeometryDrawing Brush="Transparent" Geometry="M0,0 H22 V22 H0 Z" />
+                            <GeometryDrawing Brush="#12FFFFFF">
+                                <GeometryDrawing.Geometry><EllipseGeometry Center="1.5,1.5" RadiusX="0.85" RadiusY="0.85" /></GeometryDrawing.Geometry>
+                            </GeometryDrawing>
+                        </DrawingGroup>
+                    </DrawingBrush.Drawing>
+                </DrawingBrush>
+            </Rectangle.Fill>
+        </Rectangle>
 
         <Viewbox Stretch="Uniform">
             <Canvas x:Name="Scene" Width="1440" Height="900" ClipToBounds="True">
@@ -171,7 +204,9 @@
                 <StackPanel x:Name="Brand" Orientation="Horizontal" Canvas.Left="96" Canvas.Top="44" Opacity="0">
                     <StackPanel.RenderTransform><TranslateTransform x:Name="BrandShift" /></StackPanel.RenderTransform>
                     <Image Source="/Assets/logo.png" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality" />
-                    <TextBlock Text="se7en" FontFamily="{StaticResource Font.Brand}" FontSize="26" Foreground="White" VerticalAlignment="Center" Margin="14,-4,0,0" />
+                    <Ellipse Width="9" Height="9" Fill="{DynamicResource Accent}" Effect="{DynamicResource Shadow.Glow}" VerticalAlignment="Center" Margin="16,0,12,0" />
+                    <TextBlock Text="SE7EN" FontFamily="{StaticResource Font.Display}" FontSize="26" Foreground="#F3F4F7" VerticalAlignment="Center" />
+                    <TextBlock Text="DUALSENSE" FontFamily="{StaticResource Font.Display}" FontSize="26" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Margin="8,0,0,0" />
                 </StackPanel>
                 <StackPanel x:Name="Nav" Orientation="Horizontal" Canvas.Right="96" Canvas.Top="52" Opacity="0">
                     <StackPanel.RenderTransform><TranslateTransform x:Name="NavShift" /></StackPanel.RenderTransform>
@@ -185,28 +220,28 @@
                     <StackPanel x:Name="Overline" Orientation="Horizontal" Opacity="0">
                         <StackPanel.RenderTransform><TranslateTransform x:Name="OverlineShift" /></StackPanel.RenderTransform>
                         <Ellipse Width="8" Height="8" Fill="{DynamicResource Highlight}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                        <TextBlock Text="MANETTE PS5 · PC" FontFamily="{StaticResource Font.Sans}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Highlight}" />
+                        <TextBlock Text="MANETTE PS5 · PC" FontFamily="{StaticResource Font.Sans}" FontSize="12" FontWeight="ExtraBold" Foreground="{DynamicResource Highlight}" />
                     </StackPanel>
-                    <TextBlock x:Name="Headline1" Text="Votre DualSense," FontFamily="{StaticResource Font.Sans}" FontWeight="SemiBold" FontSize="64"
-                               Foreground="White" Margin="0,20,0,0" Opacity="0">
+                    <TextBlock x:Name="Headline1" Text="VOTRE DUALSENSE," FontFamily="{StaticResource Font.Display}" FontSize="72" LineHeight="76" LineStackingStrategy="BlockLineHeight"
+                               Foreground="#F3F4F7" Margin="0,20,0,0" Opacity="0">
                         <TextBlock.RenderTransform><TranslateTransform x:Name="Headline1Shift" /></TextBlock.RenderTransform>
                     </TextBlock>
-                    <TextBlock x:Name="Headline2" FontFamily="{StaticResource Font.Sans}" FontWeight="SemiBold" FontSize="64" Opacity="0" Margin="0,-6,0,0">
+                    <TextBlock x:Name="Headline2" FontFamily="{StaticResource Font.Display}" FontSize="72" LineHeight="76" LineStackingStrategy="BlockLineHeight" Opacity="0" Margin="0,2,0,0">
                         <TextBlock.RenderTransform><TranslateTransform x:Name="Headline2Shift" /></TextBlock.RenderTransform>
-                        <Run Text="dans " Foreground="White" /><Run Text="tous vos jeux." Foreground="{DynamicResource Highlight}" />
+                        <Run Text="DANS " Foreground="#F3F4F7" /><Run Text="TOUS VOS JEUX." Foreground="{DynamicResource Highlight}" />
                     </TextBlock>
-                    <TextBlock x:Name="Subtitle" FontFamily="{StaticResource Font.Sans}" FontSize="19" LineHeight="29" Foreground="#A6FFFFFF" TextWrapping="Wrap"
+                    <TextBlock x:Name="Subtitle" FontFamily="{StaticResource Font.Sans}" FontSize="19" FontWeight="Medium" LineHeight="29" Foreground="#BDECEEF5" TextWrapping="Wrap"
                                Margin="0,22,0,0" Opacity="0" MaxWidth="470" HorizontalAlignment="Left"
                                Text="Icônes PlayStation, anti-drift, profils par jeu : branchez la manette, jouez.">
                         <TextBlock.RenderTransform><TranslateTransform x:Name="SubtitleShift" /></TextBlock.RenderTransform>
                     </TextBlock>
 
                     <!-- État de la manette, en direct -->
-                    <Border x:Name="Status" CornerRadius="16" Padding="14,8" Background="#14FFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1"
+                    <Border x:Name="Status" CornerRadius="9" Padding="12,7" Background="#0AFFFFFF" BorderBrush="#21FFFFFF" BorderThickness="1"
                             HorizontalAlignment="Left" Margin="0,26,0,0" Opacity="0">
                         <StackPanel Orientation="Horizontal">
                             <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#80FFFFFF" VerticalAlignment="Center" Margin="0,0,10,0" />
-                            <TextBlock x:Name="StatusText" Text="En attente de la manette" FontFamily="{StaticResource Font.Sans}" FontSize="13" Foreground="#D9FFFFFF" />
+                            <TextBlock x:Name="StatusText" Text="En attente de la manette" FontFamily="{StaticResource Font.Sans}" FontSize="12.5" FontWeight="ExtraBold" Foreground="#BDECEEF5" />
                         </StackPanel>
                     </Border>
 
@@ -214,7 +249,18 @@
                         <StackPanel.RenderTransform><TranslateTransform x:Name="ActionsShift" /></StackPanel.RenderTransform>
                         <Button x:Name="CtaButton" Style="{StaticResource Cta}" Content="Entrer" Click="OnCtaClick" />
                         <Button Style="{StaticResource Ghost}" Content="Mes profils" Tag="games" Click="OnNavClick" Margin="12,0,0,0" />
-                        <TextBlock Text="ou Entrée" FontFamily="{StaticResource Font.Sans}" FontSize="12" Foreground="#59FFFFFF" VerticalAlignment="Center" Margin="18,0,0,0" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+                            <TextBlock Text="ou" FontFamily="{StaticResource Font.Sans}" FontSize="12" FontWeight="Bold" Foreground="#75E2E6F0" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Border CornerRadius="7" Height="22" Padding="7,0" BorderBrush="#0A0B0E" BorderThickness="0,0,0,2" VerticalAlignment="Center">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#2C303B" Offset="0" />
+                                        <GradientStop Color="#1B1E25" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <TextBlock Text="ENTRÉE" FontFamily="{StaticResource Font.Sans}" FontSize="9.5" FontWeight="ExtraBold" Foreground="#BDECEEF5" VerticalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
 
@@ -224,25 +270,25 @@
                     <Border Style="{StaticResource Feature}" Padding="0" Background="Transparent" BorderThickness="0" Width="220">
                         <StackPanel Orientation="Horizontal">
                             <c:AxisIcon Data="{StaticResource Icon.Target}" Width="18" Height="18" Foreground="{DynamicResource Highlight}" Margin="0,0,10,0" />
-                            <TextBlock Text="Anti-drift automatique" FontFamily="{StaticResource Font.Sans}" FontSize="14" Foreground="#CCFFFFFF" VerticalAlignment="Center" />
+                            <TextBlock Text="Anti-drift automatique" FontFamily="{StaticResource Font.Sans}" FontSize="14" FontWeight="Bold" Foreground="#BDECEEF5" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Feature}" Padding="0" Background="Transparent" BorderThickness="0" Width="250">
                         <StackPanel Orientation="Horizontal">
                             <c:AxisIcon Data="{StaticResource Icon.Gamepad2}" Width="18" Height="18" Foreground="{DynamicResource Highlight}" Margin="0,0,10,0" />
-                            <TextBlock Text="DualShock 4, Xbox ou native" FontFamily="{StaticResource Font.Sans}" FontSize="14" Foreground="#CCFFFFFF" VerticalAlignment="Center" />
+                            <TextBlock Text="DualShock 4, Xbox ou native" FontFamily="{StaticResource Font.Sans}" FontSize="14" FontWeight="Bold" Foreground="#BDECEEF5" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Feature}" Padding="0" Background="Transparent" BorderThickness="0" Width="200">
                         <StackPanel Orientation="Horizontal">
                             <c:AxisIcon Data="{StaticResource Icon.Layers}" Width="18" Height="18" Foreground="{DynamicResource Highlight}" Margin="0,0,10,0" />
-                            <TextBlock Text="Un profil par jeu" FontFamily="{StaticResource Font.Sans}" FontSize="14" Foreground="#CCFFFFFF" VerticalAlignment="Center" />
+                            <TextBlock Text="Un profil par jeu" FontFamily="{StaticResource Font.Sans}" FontSize="14" FontWeight="Bold" Foreground="#BDECEEF5" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Feature}" Padding="0" Background="Transparent" BorderThickness="0" Width="220">
                         <StackPanel Orientation="Horizontal">
                             <c:AxisIcon Data="{StaticResource Icon.Vibrate}" Width="18" Height="18" Foreground="{DynamicResource Highlight}" Margin="0,0,10,0" />
-                            <TextBlock Text="Haptique et lumière" FontFamily="{StaticResource Font.Sans}" FontSize="14" Foreground="#CCFFFFFF" VerticalAlignment="Center" />
+                            <TextBlock Text="Haptique et lumière" FontFamily="{StaticResource Font.Sans}" FontSize="14" FontWeight="Bold" Foreground="#BDECEEF5" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

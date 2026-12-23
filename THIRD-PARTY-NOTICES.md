@@ -6,7 +6,7 @@
 | [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) | Manettes virtuelles DualShock 4 / Xbox 360 | MIT |
 | [NAudio](https://github.com/naudio/NAudio) | Micro de Windows, vibrations générées depuis le son | MIT |
 | [Lucide](https://lucide.dev) (`lucide-static` 0.460.0) | Icônes, converties en géométries XAML (`Themes/Icons.xaml`) | ISC |
-| Anton, Hanken Grotesk, Geist Mono, Syne | Polices de l'interface | SIL OFL 1.1 — voir `src/Se7en.DualSense.App/Assets/Fonts/OFL.txt` |
+| Anton, Manrope, Geist Mono, Syne | Polices de l'interface | SIL OFL 1.1 — voir `src/Se7en.DualSense.App/Assets/Fonts/OFL.txt` |
 
 ## Lucide — licence ISC
 

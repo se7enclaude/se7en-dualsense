@@ -14,6 +14,20 @@
         <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
 
+    <Window.Resources>
+        <!-- Trame de points très fine de la console (22 px) -->
+        <DrawingBrush x:Key="DotGrid" TileMode="Tile" Viewport="0,0,22,22" ViewportUnits="Absolute" Viewbox="0,0,22,22" ViewboxUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="Transparent" Geometry="M0,0 H22 V22 H0 Z" />
+                    <GeometryDrawing Brush="{DynamicResource Border.Subtle}">
+                        <GeometryDrawing.Geometry><EllipseGeometry Center="1.5,1.5" RadiusX="0.85" RadiusY="0.85" /></GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+    </Window.Resources>
+
     <Grid x:Name="Root">
         <Grid.ColumnDefinitions>
             <ColumnDefinition x:Name="SidebarColumn" Width="248" />
@@ -21,12 +35,22 @@
             <ColumnDefinition x:Name="RailColumn" Width="0" />
         </Grid.ColumnDefinitions>
 
-        <!-- ───────────── Sidebar (séparée par un filet pointillé) ───────────── -->
-        <Line Grid.Column="0" Style="{StaticResource Rule.V}" HorizontalAlignment="Right" />
+        <!-- ───────────── Fond « console » : nuit graphite, trame de points, halo de l'app qui monte du sol ───────────── -->
+        <Border Grid.ColumnSpan="3" Background="{DynamicResource Surface.Ambient}" IsHitTestVisible="False" />
+        <Rectangle Grid.ColumnSpan="3" Fill="{StaticResource DotGrid}" IsHitTestVisible="False" RenderOptions.CachingHint="Cache" />
+        <Rectangle Grid.ColumnSpan="3" Fill="{DynamicResource Accent.Halo}" IsHitTestVisible="False" />
+
+        <!-- ───────────── Barre latérale : panneau sombre, filet fin ───────────── -->
+        <Border Grid.Column="0" Background="{DynamicResource Shell.Bar}" BorderBrush="{DynamicResource Border.Hairline}" BorderThickness="0,0,1,0" />
         <DockPanel Grid.Column="0" x:Name="Sidebar" Margin="16,24,16,16" LastChildFill="True">
-            <StackPanel DockPanel.Dock="Top" Margin="14,0,14,18" Orientation="Horizontal">
-                <Image Source="/Assets/logo.png" Width="28" Height="28" VerticalAlignment="Center" Margin="0,2,10,0" RenderOptions.BitmapScalingMode="HighQuality" />
-                <TextBlock x:Name="Brand" Text="se7en" FontFamily="{StaticResource Font.Brand}" FontSize="24" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" />
+            <StackPanel DockPanel.Dock="Top" Margin="10,2,10,20" Orientation="Horizontal">
+                <Image Source="/Assets/logo.png" Width="30" Height="30" VerticalAlignment="Center" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                <!-- Marque façon console : voyant d'alimentation, nom en Anton, « DUALSENSE » dans la couleur de l'app -->
+                <StackPanel x:Name="Brand" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource Accent}" Effect="{DynamicResource Shadow.Glow}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Text="SE7EN" FontFamily="{StaticResource Font.Display}" FontSize="20" Foreground="{DynamicResource Text.Primary}" VerticalAlignment="Center" />
+                    <TextBlock Text="DUALSENSE" FontFamily="{StaticResource Font.Display}" FontSize="20" Foreground="{DynamicResource Text.Accent}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                </StackPanel>
             </StackPanel>
 
             <!-- Recherche rapide (Ctrl + K) -->
@@ -34,11 +58,10 @@
                     FocusVisualStyle="{StaticResource FocusRing}" ToolTip="Rechercher (Ctrl + K)">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="12" Background="{DynamicResource Surface.Inset}" Padding="12,0">
+                        <Border x:Name="Bd" CornerRadius="14" Background="{DynamicResource Surface.Inset}" Padding="12,0" BorderBrush="{DynamicResource Border.Hairline}" BorderThickness="1">
                             <DockPanel>
-                                <Border x:Name="Kbd" DockPanel.Dock="Right" CornerRadius="6" Padding="6,2" Background="{DynamicResource Surface.Raised}" VerticalAlignment="Center"
-                                        BorderBrush="{DynamicResource Border.Hairline}" BorderThickness="1">
-                                    <TextBlock Text="Ctrl K" FontFamily="{StaticResource Font.Mono}" FontSize="10" Foreground="{DynamicResource Text.Tertiary}" />
+                                <Border x:Name="Kbd" DockPanel.Dock="Right" Style="{StaticResource Keycap}" VerticalAlignment="Center">
+                                    <TextBlock Text="CTRL K" FontFamily="{StaticResource Font.Sans}" FontWeight="ExtraBold" FontSize="9.5" Foreground="{DynamicResource Text.Secondary}" VerticalAlignment="Center" />
                                 </Border>
                                 <c:AxisIcon DockPanel.Dock="Left" Data="{StaticResource Icon.Search}" Width="15" Height="15" Foreground="{DynamicResource Text.Tertiary}" Margin="2,0,10,0" />
                                 <TextBlock x:Name="Label" Text="Rechercher…" FontFamily="{StaticResource Font.Sans}" FontSize="13" Foreground="{DynamicResource Text.Tertiary}" VerticalAlignment="Center" />
@@ -61,7 +84,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource Ink}" VerticalAlignment="Center">
+                        <Border Width="36" Height="36" CornerRadius="12" Background="{DynamicResource Surface.Inset}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="1" VerticalAlignment="Center">
                             <c:AxisIcon x:Name="DeviceIcon" Data="{StaticResource Icon.Gamepad2}" Width="17" Height="17" Foreground="{DynamicResource Text.Tertiary}" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
@@ -77,7 +100,7 @@
                     <Button x:Name="ProfileLink" Margin="0,12,0,0" Cursor="Hand" Click="OnProfileLinkClick" FocusVisualStyle="{StaticResource FocusRing}">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
-                                <Border x:Name="Bd" CornerRadius="8" Background="{DynamicResource Surface.Inset}" Padding="10,7">
+                                <Border x:Name="Bd" CornerRadius="10" Background="{DynamicResource Surface.Inset}" Padding="10,8">
                                     <DockPanel>
                                         <c:AxisIcon DockPanel.Dock="Right" Data="{StaticResource Icon.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Text.Tertiary}" />
                                         <c:AxisIcon DockPanel.Dock="Left" Data="{StaticResource Icon.Layers}" Width="14" Height="14" Foreground="{DynamicResource Accent}" Margin="0,0,8,0" />
@@ -100,9 +123,9 @@
                 <Grid x:Name="NavGrid">
                     <!-- Pilule de l'onglet choisi : glisse d'un onglet à l'autre -->
                     <Border x:Name="NavPill" VerticalAlignment="Top" Height="44" CornerRadius="14" Opacity="0" IsHitTestVisible="False"
-                            Background="{DynamicResource Surface.Raised}" BorderBrush="{DynamicResource Border.Hairline}" BorderThickness="1">
+                            Background="{DynamicResource Shell.Button}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="1">
                         <Border.RenderTransform><TranslateTransform x:Name="NavPillShift" /></Border.RenderTransform>
-                        <Border Width="3" Height="20" CornerRadius="1.5" HorizontalAlignment="Left" Margin="-1,0,0,0" Background="{DynamicResource Accent}" />
+                        <Border Width="3" Height="22" CornerRadius="1.5" HorizontalAlignment="Left" Margin="-1,0,0,0" Background="{DynamicResource Accent}" Effect="{DynamicResource Shadow.Glow}" />
                     </Border>
                     <StackPanel x:Name="Nav" />
                 </Grid>
@@ -110,11 +133,20 @@
         </DockPanel>
 
         <!-- ───────────── Zone principale ───────────── -->
-        <ScrollViewer x:Name="PageScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,40,0,0">
+        <ScrollViewer x:Name="PageScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,40,0,46">
             <ContentControl x:Name="PageHost" Margin="40,8,40,40" MaxWidth="1120" Focusable="False" RenderTransformOrigin="0.5,0">
                 <ContentControl.RenderTransform><TranslateTransform x:Name="PageShift" /></ContentControl.RenderTransform>
             </ContentControl>
         </ScrollViewer>
+
+        <!-- ───────────── Bas de l'écran : les touches, comme sur la console ───────────── -->
+        <Border Grid.Column="1" Grid.ColumnSpan="2" x:Name="HintBar" Height="46" VerticalAlignment="Bottom" Background="{DynamicResource Shell.Bar}"
+                BorderBrush="{DynamicResource Border.Hairline}" BorderThickness="0,1,0,0">
+            <DockPanel Margin="28,0" LastChildFill="False">
+                <StackPanel x:Name="HintKeys" DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" />
+                <StackPanel x:Name="HintRight" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
 
         <!-- ───────────── Rail vertical droit ───────────── -->
         <Line Grid.Column="2" x:Name="RailRule" Style="{StaticResource Rule.V}" HorizontalAlignment="Left" Visibility="Collapsed" />
@@ -136,9 +168,19 @@
 
         <!-- Fenêtre modale (calibration, assistant de premier lancement) -->
         <Grid x:Name="ModalHost" Grid.ColumnSpan="3" Panel.ZIndex="30" Visibility="Collapsed">
-            <Border Background="#4716181D" x:Name="ModalVeil" MouseDown="OnVeilMouseDown" />
-            <Border x:Name="ModalCard" CornerRadius="16" Background="{DynamicResource Surface.Raised}" Padding="32" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Effect="{DynamicResource Shadow.Pop}" BorderBrush="{DynamicResource Border.Hairline}" BorderThickness="1" />
+            <Border Background="#B8040507" x:Name="ModalVeil" MouseDown="OnVeilMouseDown" />
+            <!-- Fiche (.sheet-card) : coque graphite, trait lumineux de l'accent en haut, apparition « pop » -->
+            <Grid x:Name="ModalFrame" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="ModalScale" />
+                        <TranslateTransform x:Name="ModalShift" />
+                    </TransformGroup>
+                </Grid.RenderTransform>
+                <Border x:Name="ModalCard" CornerRadius="24" Background="{DynamicResource Shell.Modal}" Padding="32"
+                        Effect="{DynamicResource Shadow.Pop}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="1" />
+                <Border Height="2" CornerRadius="1" Margin="30,0" VerticalAlignment="Top" Background="{DynamicResource Accent}" Effect="{DynamicResource Shadow.Glow}" IsHitTestVisible="False" />
+            </Grid>
         </Grid>
 
         <!-- Écran d'ouverture (intro animée + accueil « Découvrez —DualSense ») -->

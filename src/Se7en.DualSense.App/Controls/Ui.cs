@@ -18,6 +18,52 @@ public static class Ui
         return tb;
     }
 
+    /// <summary>Trame de points très fine de la console (un point tous les 22 px).</summary>
+    public static Brush DotGrid(Color color)
+    {
+        var dot = new GeometryDrawing(new SolidColorBrush(color), null, new EllipseGeometry(new Point(1.5, 1.5), 0.85, 0.85));
+        var group = new DrawingGroup();
+        group.Children.Add(new GeometryDrawing(Brushes.Transparent, null, new RectangleGeometry(new Rect(0, 0, 22, 22))));
+        group.Children.Add(dot);
+        var brush = new DrawingBrush(group)
+        {
+            TileMode = TileMode.Tile, Stretch = Stretch.None,
+            Viewport = new Rect(0, 0, 22, 22), ViewportUnits = BrushMappingMode.Absolute,
+            Viewbox = new Rect(0, 0, 22, 22), ViewboxUnits = BrushMappingMode.Absolute,
+        };
+        brush.Freeze();
+        return brush;
+    }
+
+    /// <summary>Touche de raccourci en relief (.key de Seventh OS) ; <paramref name="accent"/> : pleine dans l'accent (action principale).</summary>
+    public static Border Keycap(string text, bool accent = false)
+    {
+        var label = new TextBlock { Text = text, FontSize = 10, FontWeight = FontWeights.ExtraBold, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        label.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Sans");
+        label.SetResourceReference(TextBlock.ForegroundProperty, accent ? "OnAccent" : "Text.Secondary");
+        var key = new Border { Child = label };
+        key.SetResourceReference(FrameworkElement.StyleProperty, "Keycap");
+        if (accent)
+        {
+            key.SetResourceReference(Border.BackgroundProperty, "Accent");
+            key.SetResourceReference(Border.BorderBrushProperty, "Accent.Edge");
+        }
+        return key;
+    }
+
+    /// <summary>Indication du bas de l'écran : une ou plusieurs touches puis ce qu'elles font.</summary>
+    public static StackPanel Hint(string label, bool accent, params string[] keys)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 22, 0), VerticalAlignment = VerticalAlignment.Center };
+        foreach (var k in keys)
+            row.Children.Add(Keycap(k, accent).With(c => c.Margin = new Thickness(0, 0, 5, 0)));
+        var t = new TextBlock { Text = label, FontSize = 12, FontWeight = FontWeights.Bold, Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        t.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Sans");
+        t.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
+        row.Children.Add(t);
+        return row;
+    }
+
     public static ContentControl Card(UIElement content, Thickness? margin = null, double padding = 24)
     {
         var card = new ContentControl { Content = content, Margin = margin ?? new Thickness(0), Padding = new Thickness(padding) };

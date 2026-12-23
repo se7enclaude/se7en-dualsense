@@ -32,6 +32,8 @@ public sealed class KeyboardOverlay : Window
     private int _row = 1, _col;
     private bool _shift;
 
+    internal static Window? Current => _open;
+
     public static void Toggle()
     {
         if (_open != null) { _open.Close(); return; }
@@ -49,6 +51,7 @@ public sealed class KeyboardOverlay : Window
         ShowActivated = false;
         ResizeMode = ResizeMode.NoResize;
         SizeToContent = SizeToContent.WidthAndHeight;
+        Resources.MergedDictionaries.Add(ThemeManager.ConsoleResources());
         SetResourceReference(FontFamilyProperty, "Font.Sans");
 
         var panel = new StackPanel();
@@ -59,31 +62,44 @@ public sealed class KeyboardOverlay : Window
             foreach (var k in row)
             {
                 double width = k switch { "ESPACE" => 250, "ENTRÉE" => 110, "MAJ" or "FERMER" => 96, "⌫" => 70, _ => 54 };
+                // Touche en relief (.key de la console) : face graphite posée sur son ombre
                 var key = new Border
                 {
-                    Width = width, Height = 54, Margin = new Thickness(4), CornerRadius = new CornerRadius(10),
-                    Background = new SolidColorBrush(Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF)),
-                    Child = new TextBlock { Text = k, Foreground = Brushes.White, FontSize = k.Length > 1 ? 13 : 20, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+                    Width = width, Height = 54, Margin = new Thickness(4), CornerRadius = new CornerRadius(12),
+                    BorderThickness = new Thickness(0, 0, 0, 3), RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new ScaleTransform(1, 1),
+                    Child = new TextBlock { Text = k, FontSize = k.Length > 1 ? 13 : 20, FontWeight = k.Length > 1 ? FontWeights.ExtraBold : FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
                     Tag = k,
                 };
+                key.SetResourceReference(Border.BorderBrushProperty, "Shell.Edge");
                 keys.Add(key);
                 line.Children.Add(key);
             }
             _keys.Add(keys);
             panel.Children.Add(line);
         }
-        var hint = new TextBlock
-        {
-            Text = "✕ taper   □ effacer   △ espace   OPTIONS entrée   L1 majuscules   ○ fermer",
-            Foreground = new SolidColorBrush(Color.FromArgb(0xB0, 0xFF, 0xFF, 0xFF)), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 0),
-        };
+        var hint = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 0) };
+        hint.Children.Add(Ui.Hint("Taper", true, "✕"));
+        hint.Children.Add(Ui.Hint("Effacer", false, "□"));
+        hint.Children.Add(Ui.Hint("Espace", false, "△"));
+        hint.Children.Add(Ui.Hint("Entrée", false, "OPTIONS"));
+        hint.Children.Add(Ui.Hint("Majuscules", false, "L1"));
+        hint.Children.Add(Ui.Hint("Fermer", false, "○").With(h => h.Margin = new Thickness(0)));
         panel.Children.Add(hint);
-        Content = new Border
+        // Fiche de la console : coque graphite, trait lumineux de l'accent en haut
+        var sheet = new Grid();
+        var shell = new Border
         {
-            CornerRadius = new CornerRadius(22), Padding = new Thickness(18), Child = panel,
-            Background = new SolidColorBrush(Color.FromArgb(0xEE, 0x11, 0x11, 0x14)),
+            CornerRadius = new CornerRadius(24), Padding = new Thickness(18, 20, 18, 16), Child = panel, BorderThickness = new Thickness(1), Opacity = 0.97,
             Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 40, ShadowDepth = 10, Opacity = 0.5 },
         };
+        shell.SetResourceReference(Border.BackgroundProperty, "Shell.Modal");
+        shell.SetResourceReference(Border.BorderBrushProperty, "Border.Default");
+        var glowLine = new Border { Height = 2, CornerRadius = new CornerRadius(1), Margin = new Thickness(30, 0, 30, 0), VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false };
+        glowLine.SetResourceReference(Border.BackgroundProperty, "Accent");
+        glowLine.SetResourceReference(EffectProperty, "Shadow.Glow");
+        sheet.Children.Add(shell);
+        sheet.Children.Add(glowLine);
+        Content = sheet;
 
         SourceInitialized += (_, _) =>
         {
@@ -165,13 +181,25 @@ public sealed class KeyboardOverlay : Window
 
     private void Highlight()
     {
-        var accent = TryFindResource("Color.Accent") is Color c ? c : Color.FromRgb(0x5B, 0x2D, 0xE0);
+        // Touche choisie : pleine dans l'accent, texte lisible dessus, légèrement agrandie (focus de la console)
         for (int r = 0; r < _keys.Count; r++)
             for (int i = 0; i < _keys[r].Count; i++)
             {
+                var key = _keys[r][i];
                 bool sel = r == _row && i == _col;
-                bool shiftKey = (string)_keys[r][i].Tag == "MAJ" && _shift;
-                _keys[r][i].Background = new SolidColorBrush(sel ? accent : shiftKey ? Color.FromArgb(0x70, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
+                bool shiftKey = (string)key.Tag == "MAJ" && _shift;
+                key.SetResourceReference(Border.BackgroundProperty, sel ? "Accent" : shiftKey ? "Surface.Solid" : "Shell.Key");
+                key.SetResourceReference(Border.BorderBrushProperty, sel ? "Accent.Edge" : "Shell.Edge");
+                if (key.Child is TextBlock t) t.SetResourceReference(TextBlock.ForegroundProperty, sel ? "OnAccent" : shiftKey ? "Text.Accent" : "Text.Primary");
+                double scale = sel ? 1.06 : 1;
+                var st = (ScaleTransform)key.RenderTransform;
+                if (st.ScaleX != scale)
+                {
+                    var anim = new System.Windows.Media.Animation.DoubleAnimation(scale, TimeSpan.FromMilliseconds(sel ? 220 : 140))
+                    { EasingFunction = new System.Windows.Media.Animation.BackEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut, Amplitude = 0.4 } };
+                    st.BeginAnimation(ScaleTransform.ScaleXProperty, anim);
+                    st.BeginAnimation(ScaleTransform.ScaleYProperty, anim);
+                }
             }
     }
 

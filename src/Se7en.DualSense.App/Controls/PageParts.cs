@@ -89,15 +89,15 @@ public class SettingRow : Grid
 }
 
 /// <summary>
-/// Pile de notifications (design Axis « Toast ») : capsule encre centrée en bas, disparition automatique.
+/// Pile de notifications façon console (.toast de Seventh OS) : coque graphite, barre de couleur à gauche, en haut à droite.
 /// </summary>
 public class ToastHost : StackPanel
 {
     public ToastHost()
     {
-        VerticalAlignment = VerticalAlignment.Bottom;
-        HorizontalAlignment = HorizontalAlignment.Center;
-        Margin = new Thickness(0, 0, 0, 28);
+        VerticalAlignment = VerticalAlignment.Top;
+        HorizontalAlignment = HorizontalAlignment.Right;
+        Margin = new Thickness(0, 48, 24, 0);
         IsHitTestVisible = false;
     }
 
@@ -113,10 +113,12 @@ public class ToastHost : StackPanel
 
         var titleText = new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, FontSize = 13 };
         titleText.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Sans");
-        titleText.SetResourceReference(TextBlock.ForegroundProperty, "OnInk");
+        titleText.SetResourceReference(TextBlock.ForegroundProperty, "Text.Primary");
+        titleText.FontWeight = FontWeights.ExtraBold;
         var msg = new TextBlock { Text = message, FontSize = 12, Margin = new Thickness(0, 2, 0, 0), Opacity = 0.7 };
         msg.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Sans");
-        msg.SetResourceReference(TextBlock.ForegroundProperty, "OnInk");
+        msg.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
+        msg.Opacity = 1;
         msg.Visibility = string.IsNullOrEmpty(message) ? Visibility.Collapsed : Visibility.Visible;
 
         var texts = new StackPanel();
@@ -126,16 +128,24 @@ public class ToastHost : StackPanel
         row.Children.Add(dot);
         row.Children.Add(texts);
 
+        // Barre de couleur à gauche (accent, ou voyant d'alerte)
+        var bar = new Border { Width = 4, HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(14, 0, 0, 14) };
+        bar.SetResourceReference(Border.BackgroundProperty, kind == NotifyKind.Warning ? "Warning" : "Accent");
+        row.Margin = new Thickness(20, 12, 22, 12);
+        var face = new Grid { MinWidth = 260, MaxWidth = 420 };
+        face.Children.Add(row);
+        face.Children.Add(bar);
         var toast = new Border
         {
-            CornerRadius = new CornerRadius(24),
-            Padding = new Thickness(20, 12, 24, 12),
-            Margin = new Thickness(0, 8, 0, 0),
-            Child = row,
+            CornerRadius = new CornerRadius(14),
+            BorderThickness = new Thickness(1),
+            Margin = new Thickness(0, 0, 0, 8),
+            Child = face,
             Opacity = 0,
-            RenderTransform = new TranslateTransform(0, 16),
+            RenderTransform = new TranslateTransform(30, 0),
         };
-        toast.SetResourceReference(Border.BackgroundProperty, "Ink");
+        toast.SetResourceReference(Border.BackgroundProperty, "Shell.Modal");
+        toast.SetResourceReference(Border.BorderBrushProperty, "Border.Default");
         toast.SetResourceReference(EffectProperty, "Shadow.Pop");
 
         Children.Add(toast);
@@ -150,6 +160,6 @@ public class ToastHost : StackPanel
         life.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(3860))));
         life.Completed += (_, _) => Children.Remove(toast);
         toast.BeginAnimation(OpacityProperty, life);
-        toast.RenderTransform.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(320)) { EasingFunction = ease });
+        toast.RenderTransform.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(300)) { EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut } });
     }
 }

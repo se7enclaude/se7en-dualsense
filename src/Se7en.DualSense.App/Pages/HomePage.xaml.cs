@@ -31,6 +31,14 @@ public partial class HomePage : UserControl, ILivePage
     public HomePage()
     {
         InitializeComponent();
+        // Le bandeau reste une scène sombre de la console, quel que soit le thème
+        void ConsoleHero()
+        {
+            Hero.Resources.MergedDictionaries.Clear();
+            Hero.Resources.MergedDictionaries.Add(ThemeManager.ConsoleResources());
+        }
+        ConsoleHero();
+        ThemeManager.ThemeChanged += ConsoleHero;
         // Manette 3D temps réel si le modèle est présent, sinon le rendu 2D
         var view3D = new Controller3DView();
         if (view3D.IsAvailable)

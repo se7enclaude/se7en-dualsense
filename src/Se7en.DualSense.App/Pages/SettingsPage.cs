@@ -49,7 +49,7 @@ public sealed class SettingsPage : UserControl
             new SettingRow
             {
                 Label = "Thème",
-                Description = "Le thème clair est la référence du design ; le sombre convient aux sessions de nuit.",
+                Description = "Le sombre est l’interface « console » de Seventh OS ; le clair reste disponible pour le bureau.",
                 Control = Ui.Segmented(new[] { "Clair", "Sombre" }, ThemeManager.Current == AppTheme.Dark ? 1 : 0,
                     i => ThemeManager.Apply(i == 1 ? AppTheme.Dark : AppTheme.Light)),
             },
@@ -282,7 +282,7 @@ public sealed class SettingsPage : UserControl
             "Modifié : éclairage studio cuit dans la texture, découpe en pièces mobiles, cadrage.\n" +
             "Pilotes : ViGEmBus et HidHide par Nefarius Software Solutions.\n" +
             "Lecture HID : HidSharp (Apache 2.0). Audio : NAudio (MIT). Icônes : Lucide (ISC).\n" +
-            "Polices : Anton, Hanken Grotesk, Geist Mono, Syne (SIL Open Font License 1.1).\n\n" +
+            "Polices : Anton, Manrope, Geist Mono, Syne (SIL Open Font License 1.1).\n\n" +
             "« PlayStation », « DualSense » et « DualShock » sont des marques de Sony Interactive Entertainment. " +
             "Ce projet n'est ni affilié ni approuvé par Sony.", "Text.Body"));
         credits.Children.Add(Ui.Button("Code source sur GitHub", "Button.Secondary", (_, _) => OpenUrl(RepositoryUrl), new Thickness(0, 16, 0, 0)));

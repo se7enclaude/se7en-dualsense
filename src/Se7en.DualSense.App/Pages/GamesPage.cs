@@ -141,7 +141,7 @@ public sealed class GamesPage : UserControl
         bd.SetValue(Border.PaddingProperty, new Thickness(12, 10, 12, 10));
         bd.SetValue(Border.BorderThicknessProperty, new Thickness(1));
         bd.SetResourceReference(Border.BackgroundProperty, selected ? "Surface.Raised" : "Surface.Card");
-        bd.SetResourceReference(Border.BorderBrushProperty, selected ? "Ink" : "Border.Hairline");
+        bd.SetResourceReference(Border.BorderBrushProperty, selected ? "Accent" : "Border.Hairline");
         var cp = new FrameworkElementFactory(typeof(ContentPresenter));
         bd.AppendChild(cp);
         t.VisualTree = bd;

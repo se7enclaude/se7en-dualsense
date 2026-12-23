@@ -4,7 +4,7 @@ Application Windows pour utiliser une manette PS5 **DualSense** sur PC : lecture
 correction du drift des sticks, et compatibilité avec n'importe quel jeu (émulation DualShock 4 pour
 garder les icônes PlayStation, Xbox 360 en option, ou DualSense native).
 
-> **État** (v0.7) : émulation DualShock 4 / Xbox 360 / DualSense native / clavier-souris, masquage HidHide,
+> **État** (v0.8, interface « console » commune aux applis Seventh OS) : émulation DualShock 4 / Xbox 360 / DualSense native / clavier-souris, masquage HidHide,
 > anti-drift, mappage complet (clavier, souris, macros, couche secondaire, pavé tactile), plusieurs manettes,
 > manette 3D temps réel, exécutable autonome avec mises à jour. Détail et suite : [ROADMAP.md](ROADMAP.md).
 
@@ -31,11 +31,11 @@ Si la manette restait invisible après un arrêt brutal : `se7en DualSense.exe -
 - **Lanceur de jeux plein écran** et **clavier virtuel**, pilotés à la manette (PS + R3, PS + L3).
 - **Un profil par manette** quand plusieurs sont branchées · détection des conflits avec **Steam Input**.
 - **Effets sonores** de l'interface (synthétisés, réglables).
-- **Interface** : manette **3D temps réel** (suit les mouvements de la vraie manette, chaque commande bouge, barre lumineuse en direct), couleurs d'accent, thème clair / sombre, animations.
+- **Interface façon console** (la même famille que Seventh OS) : nuit graphite, boutons « touches » en relief, focus agrandi à la manette, barre de touches en bas ; manette **3D temps réel** (suit les mouvements de la vraie manette, chaque commande bouge, barre lumineuse en direct), couleurs d'accent, thème clair / sombre, animations.
 - **Confort** : icône près de l'horloge, démarrage avec Windows, overlay en jeu, navigation à la manette, installation en un clic, **mises à jour automatiques** (publications GitHub).
 - **Diagnostic** : circularité des sticks, course des gâchettes, fréquence, historique du drift, rapport brut.
 
-Raccourcis : Ctrl + K pour la recherche rapide (onglets, réglages, profils, actions), Ctrl + 1…9 pour les onglets, Échap pour fermer une fenêtre. Options : `--skip-intro`, `--minimized`, `--page=sticks`.
+Raccourcis : Ctrl + K pour la recherche rapide (onglets, réglages, profils, actions), Ctrl + 1…9 pour les onglets, Échap pour fermer une fenêtre. Options : `--skip-intro`, `--minimized`, `--page=sticks` ; `--demo --capture=dossier` enregistre une capture de chaque écran (vérification de l'interface).
 
 ## Prérequis
 - Windows 10 / 11 (x64)
