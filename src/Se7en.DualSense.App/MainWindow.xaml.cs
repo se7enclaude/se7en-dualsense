@@ -412,6 +412,8 @@ public partial class MainWindow : Window, IShell
         // Navigation à la manette (jamais en mode démo : les appuis simulés changeraient d'onglet)
         if (frame.IsConnected && IsActive && AppSettings.Current.ControllerNavigation && !ControllerService.IsDemo && !App.SuspendControllerNavigation)
             HandleControllerNavigation(frame.State.Buttons);
+        else
+            _lastNavButtons = frame.State.Buttons; // un bouton maintenu au retour au premier plan n'est pas un nouvel appui
     }
 
     private void OnTick(FrameData frame)

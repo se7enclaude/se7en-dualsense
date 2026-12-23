@@ -30,6 +30,7 @@ public sealed class LauncherWindow : Window
     private readonly List<(InstalledGame Game, Border Card)> _cards = new();
     private int _index;
     private bool _launching;
+    private bool _wasActive;
 
     internal static Window? Current => _open;
 
@@ -129,6 +130,7 @@ public sealed class LauncherWindow : Window
         App.Controller.SetActionsSuppressed(true);
         App.SuspendControllerNavigation = true;
         PreviewKeyDown += OnKey;
+        Activated += (_, _) => _wasActive = true;
         Closed += (_, _) =>
         {
             tick.Stop();
@@ -234,6 +236,10 @@ public sealed class LauncherWindow : Window
     private void OnFrame(FrameData frame)
     {
         _nav.Update(frame);
+        // Lanceur resté ouvert derrière un jeu ou une autre fenêtre : la manette ne doit pas le piloter
+        // (l'état des boutons reste suivi, pour ne pas prendre un bouton maintenu pour un appui au retour)
+        // Jamais passé au premier plan (Windows peut le refuser depuis un jeu) : il vient d'être ouvert exprès, on le pilote.
+        if (_wasActive && !IsActive) return;
         if (_nav.Move.X != 0) Select(_index + _nav.Move.X);
         if (_nav.Move.Y != 0) Select(_index + _nav.Move.Y * Columns);
         if (_nav.Was(DualSenseButtons.Cross)) Launch();
