@@ -116,6 +116,8 @@ public partial class WelcomeView : UserControl
         if (_running) return;
         _running = true;
         _clock.Restart();
+        // Animations réduites (réglage de Windows) : la scène s'affiche directement, sans intro
+        if (Motion.Reduced) _timeOffset = 4.5;
         CompositionTarget.Rendering += OnRendering;
         if (App.Controller != null) App.Controller.Frame += OnFrame;
         Focus();
@@ -194,7 +196,7 @@ public partial class WelcomeView : UserControl
         {
             double p = EaseInCubic(Math.Clamp((t - _exitStart) / ExitDuration, 0, 1));
             Root.Opacity = 1 - p;
-            Root.RenderTransform = new ScaleTransform(1 + 0.04 * p, 1 + 0.04 * p, ActualWidth / 2, ActualHeight / 2);
+            if (!Motion.Reduced) Root.RenderTransform = new ScaleTransform(1 + 0.04 * p, 1 + 0.04 * p, ActualWidth / 2, ActualHeight / 2);
             if (p >= 1)
             {
                 Stop();
@@ -236,7 +238,7 @@ public partial class WelcomeView : UserControl
         Intro.Visibility = introOut >= 1 ? Visibility.Collapsed : Visibility.Visible;
 
         // ── Parallaxe douce à la souris une fois la scène installée ──
-        double settle = Seg(t, 3.1, 3.7);
+        double settle = Motion.Reduced ? 0 : Seg(t, 3.1, 3.7);
         double mx = Math.Clamp((_mouse.X - 720) / 720, -1, 1), my = Math.Clamp((_mouse.Y - 450) / 450, -1, 1);
         _parX += (mx - _parX) * 0.06;
         _parY += (my - _parY) * 0.06;

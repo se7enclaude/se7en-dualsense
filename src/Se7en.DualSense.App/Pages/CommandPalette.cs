@@ -99,7 +99,7 @@ public static class CommandPalette
                 bool sel = i == index;
                 var icon = new AxisIcon { Width = 16, Height = 16 };
                 icon.SetResourceReference(AxisIcon.DataProperty, e.Icon);
-                icon.SetResourceReference(Control.ForegroundProperty, sel ? "OnAccent" : "Accent");
+                icon.SetResourceReference(Control.ForegroundProperty, sel ? "OnAccent" : "Accent.Mark");
                 var chip = new Border { Width = 32, Height = 32, CornerRadius = new CornerRadius(10), Child = icon, Margin = new Thickness(0, 0, 12, 0) };
                 chip.SetResourceReference(Border.BackgroundProperty, sel ? "Accent" : "Accent.Soft");
                 var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };

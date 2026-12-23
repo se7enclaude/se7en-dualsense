@@ -160,6 +160,6 @@ public class ToastHost : StackPanel
         life.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(3860))));
         life.Completed += (_, _) => Children.Remove(toast);
         toast.BeginAnimation(OpacityProperty, life);
-        toast.RenderTransform.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(300)) { EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut } });
+        toast.RenderTransform.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, Motion.Of(300)) { EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut } });
     }
 }

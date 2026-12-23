@@ -67,7 +67,7 @@ public sealed class DriftHistoryChart : LiveVisual
             foreach (var d in _days) dc.DrawEllipse(brush, null, P(d, value(d)), 3, 3);
         }
 
-        Line(d => d.Left, Res("Accent"));
+        Line(d => d.Left, Res("Accent.Mark"));
         Line(d => d.Right, Res("Ink"));
 
         var a = Text(first.ToString("dd/MM", CultureInfo.InvariantCulture), 10, label);

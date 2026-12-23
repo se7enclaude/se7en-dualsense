@@ -103,7 +103,7 @@
                                 <Border x:Name="Bd" CornerRadius="10" Background="{DynamicResource Surface.Inset}" Padding="10,8">
                                     <DockPanel>
                                         <c:AxisIcon DockPanel.Dock="Right" Data="{StaticResource Icon.ChevronRight}" Width="14" Height="14" Foreground="{DynamicResource Text.Tertiary}" />
-                                        <c:AxisIcon DockPanel.Dock="Left" Data="{StaticResource Icon.Layers}" Width="14" Height="14" Foreground="{DynamicResource Accent}" Margin="0,0,8,0" />
+                                        <c:AxisIcon DockPanel.Dock="Left" Data="{StaticResource Icon.Layers}" Width="14" Height="14" Foreground="{DynamicResource Accent.Mark}" Margin="0,0,8,0" />
                                         <TextBlock x:Name="ProfileText" Text="{TemplateBinding Content}" FontFamily="{StaticResource Font.Sans}" FontSize="12" FontWeight="Medium"
                                                    Foreground="{DynamicResource Text.Primary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                     </DockPanel>
@@ -125,7 +125,7 @@
                     <Border x:Name="NavPill" VerticalAlignment="Top" Height="44" CornerRadius="14" Opacity="0" IsHitTestVisible="False"
                             Background="{DynamicResource Shell.Button}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="1">
                         <Border.RenderTransform><TranslateTransform x:Name="NavPillShift" /></Border.RenderTransform>
-                        <Border Width="3" Height="22" CornerRadius="1.5" HorizontalAlignment="Left" Margin="-1,0,0,0" Background="{DynamicResource Accent}" Effect="{DynamicResource Shadow.Glow}" />
+                        <Border Width="3" Height="22" CornerRadius="1.5" HorizontalAlignment="Left" Margin="-1,0,0,0" Background="{DynamicResource Accent.Mark}" Effect="{DynamicResource Shadow.Glow}" />
                     </Border>
                     <StackPanel x:Name="Nav" />
                 </Grid>

@@ -95,7 +95,7 @@ public sealed class OnboardingWizard
         for (int i = 0; i < names.Length; i++)
         {
             var t = Ui.Text($"{i + 1} · {names[i]}", "Text.Overline", new Thickness(0, 0, 18, 0));
-            t.SetResourceReference(TextBlock.ForegroundProperty, i == _step ? "Accent" : "Text.Tertiary");
+            t.SetResourceReference(TextBlock.ForegroundProperty, i == _step ? "Accent.Mark" : "Text.Tertiary");
             sp.Children.Add(t);
         }
         return sp;

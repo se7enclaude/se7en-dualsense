@@ -67,7 +67,7 @@ public sealed class BatteryChart : LiveVisual
             ctx.LineTo(new Point(plot.Right, P(points[^1]).Y), true, false);
         }
         geo.Freeze();
-        dc.DrawGeometry(null, new Pen(Res("Accent"), 2.2) { LineJoin = PenLineJoin.Round }, geo);
+        dc.DrawGeometry(null, new Pen(Res("Accent.Mark"), 2.2) { LineJoin = PenLineJoin.Round }, geo);
 
         var a = Text("il y a 24 h", 10, label);
         dc.DrawText(a, new Point(plot.Left, plot.Bottom + 5));

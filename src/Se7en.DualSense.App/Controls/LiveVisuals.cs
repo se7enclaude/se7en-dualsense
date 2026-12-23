@@ -83,7 +83,7 @@ public sealed class StickVisualizer : LiveVisual
         var inset = Res("Surface.Inset");
         var dashed = new Pen(Res("Border.Dashed"), 1) { DashStyle = new DashStyle(new double[] { 3, 3 }, 0) };
         var subtle = new Pen(Res("Border.Subtle"), 1);
-        var accent = ResColor("Color.Accent");
+        var accent = ResColor("Color.AccentMark");
 
         // Puits plat + filet intérieur (style éditorial), croix en pointillés
         dc.DrawEllipse(inset, new Pen(Res("Border.Hairline"), 1), c, r - 0.5, r - 0.5);
@@ -148,7 +148,7 @@ public sealed class TriggerMeter : LiveVisual
         if (_value <= 0) return;
         double inner = h - 8;
         double fill = Math.Max(6, inner * _value);
-        dc.DrawRoundedRectangle(Res("Accent"), null, new Rect(4, 4 + inner - fill, w - 8, fill), (w - 8) / 2, (w - 8) / 2);
+        dc.DrawRoundedRectangle(Res("Accent.Mark"), null, new Rect(4, 4 + inner - fill, w - 8, fill), (w - 8) / 2, (w - 8) / 2);
     }
 }
 
@@ -172,9 +172,9 @@ public sealed class TouchpadVisual : LiveVisual
         double w = ActualWidth, h = ActualHeight;
         if (w <= 0 || h <= 0) return;
         var rect = new Rect(0, 0, w, h);
-        dc.DrawRoundedRectangle(Res(_clicked ? "Accent.Soft" : "Surface.Inset"), _clicked ? new Pen(Res("Accent"), 1.5) : null, rect, 8, 8);
+        dc.DrawRoundedRectangle(Res(_clicked ? "Accent.Soft" : "Surface.Inset"), _clicked ? new Pen(Res("Accent.Mark"), 1.5) : null, rect, 8, 8);
 
-        var accent = ResColor("Color.Accent");
+        var accent = ResColor("Color.AccentMark");
         DrawFinger(dc, _t0, w, h, accent, "1");
         DrawFinger(dc, _t1, w, h, accent, "2");
     }

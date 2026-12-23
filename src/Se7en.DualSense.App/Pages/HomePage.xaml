@@ -1,7 +1,8 @@
 <UserControl x:Class="Se7en.DualSense.App.Pages.HomePage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="clr-namespace:Se7en.DualSense.App.Controls">
+             xmlns:c="clr-namespace:Se7en.DualSense.App.Controls"
+             xmlns:s="clr-namespace:Se7en.DualSense.App.Services">
     <UserControl.Resources>
         <!-- Tuile de mode de sortie (cartouche de la console) : la tuile choisie se soulève, liseré et halo de l'accent -->
         <Style x:Key="ModeTile" TargetType="RadioButton">
@@ -38,22 +39,22 @@
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1.03" Duration="0:0:0.34" EasingFunction="{StaticResource Ease.Spring}" />
-                                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1.03" Duration="0:0:0.34" EasingFunction="{StaticResource Ease.Spring}" />
-                                            <DoubleAnimation Storyboard.TargetName="Rise" Storyboard.TargetProperty="Y" To="-4" Duration="0:0:0.34" EasingFunction="{StaticResource Ease.Spring}" />
+                                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1.03" Duration="{s:Motion 340}" EasingFunction="{StaticResource Ease.Spring}" />
+                                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1.03" Duration="{s:Motion 340}" EasingFunction="{StaticResource Ease.Spring}" />
+                                            <DoubleAnimation Storyboard.TargetName="Rise" Storyboard.TargetProperty="Y" To="-4" Duration="{s:Motion 340}" EasingFunction="{StaticResource Ease.Spring}" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.EnterActions>
                                 <Trigger.ExitActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.22" EasingFunction="{StaticResource Ease.Out}" />
-                                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.22" EasingFunction="{StaticResource Ease.Out}" />
-                                            <DoubleAnimation Storyboard.TargetName="Rise" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.22" EasingFunction="{StaticResource Ease.Out}" />
+                                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1" Duration="{s:Motion 220}" EasingFunction="{StaticResource Ease.Out}" />
+                                            <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1" Duration="{s:Motion 220}" EasingFunction="{StaticResource Ease.Out}" />
+                                            <DoubleAnimation Storyboard.TargetName="Rise" Storyboard.TargetProperty="Y" To="0" Duration="{s:Motion 220}" EasingFunction="{StaticResource Ease.Out}" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent.Mark}" />
                                 <Setter TargetName="Bd" Property="BorderThickness" Value="2" />
                                 <Setter TargetName="Bd" Property="Effect" Value="{DynamicResource Shadow.Glow}" />
                                 <Setter TargetName="Chip" Property="Background" Value="{DynamicResource Accent}" />
@@ -82,7 +83,7 @@
                                 <Border x:Name="Chip" DockPanel.Dock="Left" Width="42" Height="42" CornerRadius="13" Background="{DynamicResource Accent.Soft}"
                                         VerticalAlignment="Center" Margin="0,0,14,0">
                                     <c:AxisIcon x:Name="Ico" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Width="19" Height="19"
-                                                Foreground="{DynamicResource Accent}" />
+                                                Foreground="{DynamicResource Accent.Mark}" />
                                 </Border>
                                 <ContentPresenter VerticalAlignment="Center" />
                             </DockPanel>
@@ -97,14 +98,14 @@
                                 <Trigger.EnterActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="-3" Duration="0:0:0.16" />
+                                            <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="-3" Duration="{s:Motion 160}" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.EnterActions>
                                 <Trigger.ExitActions>
                                     <BeginStoryboard>
                                         <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.2" />
+                                            <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="0" Duration="{s:Motion 200}" />
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </Trigger.ExitActions>
@@ -145,7 +146,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <Border Width="40" Height="40" CornerRadius="20" Background="{DynamicResource Accent.Soft}" VerticalAlignment="Center">
-                    <c:AxisIcon Data="{StaticResource Icon.Gamepad2}" Width="18" Height="18" Foreground="{DynamicResource Accent}" />
+                    <c:AxisIcon Data="{StaticResource Icon.Gamepad2}" Width="18" Height="18" Foreground="{DynamicResource Accent.Mark}" />
                 </Border>
                 <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
                     <TextBlock Text="Steam est ouvert" Style="{StaticResource Text.Base}" FontWeight="SemiBold" />

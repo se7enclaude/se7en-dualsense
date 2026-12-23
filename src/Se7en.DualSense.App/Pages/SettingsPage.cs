@@ -27,12 +27,27 @@ public sealed class SettingsPage : UserControl
         _shell = shell;
         Content = _root;
         Build();
+        ThemeManager.ThemeChanged += SyncTheme;
         App.DriverUpdates.Checked += () => Dispatcher.BeginInvoke(RefreshDrivers);
     }
 
     private static AppSettings S => AppSettings.Current;
 
     private static void Save() => AppSettings.Save();
+
+    private Border? _themeSwitch;
+    private SettingRow? _accentRow;
+    private AppTheme _shownTheme = ThemeManager.Current;
+
+    /// <summary>Thème changé ailleurs (barre de titre, recherche rapide) : le sélecteur et les pastilles suivent.</summary>
+    private void SyncTheme()
+    {
+        if (_shownTheme == ThemeManager.Current) return;
+        _shownTheme = ThemeManager.Current;
+        if (_themeSwitch?.Child is Panel options && options.Children[(int)_shownTheme] is RadioButton option)
+            option.IsChecked = true;
+        if (_accentRow != null) _accentRow.Control = AccentPicker();
+    }
 
     private void Build()
     {
@@ -50,10 +65,12 @@ public sealed class SettingsPage : UserControl
             {
                 Label = "Thème",
                 Description = "Le sombre est l’interface « console » de Seventh OS ; le clair reste disponible pour le bureau.",
-                Control = Ui.Segmented(new[] { "Clair", "Sombre" }, ThemeManager.Current == AppTheme.Dark ? 1 : 0,
-                    i => ThemeManager.Apply(i == 1 ? AppTheme.Dark : AppTheme.Light)),
+                Control = _themeSwitch = Ui.Segmented(new[] { "Clair", "Sombre" }, (int)ThemeManager.Current, i =>
+                {
+                    if ((int)ThemeManager.Current != i) ThemeManager.Apply((AppTheme)i);
+                }),
             },
-            new SettingRow
+            _accentRow = new SettingRow
             {
                 Label = "Couleur d'accent",
                 Description = "« Barre lumineuse » : l'interface prend la couleur de la manette, en direct.",

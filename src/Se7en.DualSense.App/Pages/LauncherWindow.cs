@@ -216,7 +216,7 @@ public sealed class LauncherWindow : Window
             bool sel = i == index;
             double scale = sel ? 1.1 : 1;
             var st = (ScaleTransform)card.RenderTransform;
-            var d = TimeSpan.FromMilliseconds(animate ? 320 : 0);
+            var d = Motion.Of(animate ? 320 : 0);
             st.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scale, d) { EasingFunction = ease });
             st.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scale, d) { EasingFunction = ease });
             card.BeginAnimation(OpacityProperty, new DoubleAnimation(sel ? 1 : 0.62, d));

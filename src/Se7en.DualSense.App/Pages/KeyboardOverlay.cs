@@ -195,7 +195,7 @@ public sealed class KeyboardOverlay : Window
                 var st = (ScaleTransform)key.RenderTransform;
                 if (st.ScaleX != scale)
                 {
-                    var anim = new System.Windows.Media.Animation.DoubleAnimation(scale, TimeSpan.FromMilliseconds(sel ? 220 : 140))
+                    var anim = new System.Windows.Media.Animation.DoubleAnimation(scale, Motion.Of(sel ? 220 : 140))
                     { EasingFunction = new System.Windows.Media.Animation.BackEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut, Amplitude = 0.4 } };
                     st.BeginAnimation(ScaleTransform.ScaleXProperty, anim);
                     st.BeginAnimation(ScaleTransform.ScaleYProperty, anim);

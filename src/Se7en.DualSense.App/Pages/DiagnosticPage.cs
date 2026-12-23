@@ -273,7 +273,7 @@ public sealed class DiagnosticPage : UserControl, ILivePage
                 }
             }
             geo.Freeze();
-            dc.DrawGeometry(null, new Pen(Res("Accent"), 2) { LineJoin = PenLineJoin.Round }, geo);
+            dc.DrawGeometry(null, new Pen(Res("Accent.Mark"), 2) { LineJoin = PenLineJoin.Round }, geo);
         }
     }
 }

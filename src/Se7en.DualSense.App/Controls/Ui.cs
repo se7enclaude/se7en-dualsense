@@ -234,7 +234,7 @@ public sealed class CurveGraph : LiveVisual
             }
         }
         geo.Freeze();
-        dc.DrawGeometry(null, new Pen(Res("Accent"), 2.2) { LineJoin = PenLineJoin.Round }, geo);
+        dc.DrawGeometry(null, new Pen(Res("Accent.Mark"), 2.2) { LineJoin = PenLineJoin.Round }, geo);
 
         if (_input >= 0)
         {

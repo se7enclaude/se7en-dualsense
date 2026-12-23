@@ -41,7 +41,6 @@ public partial class MainWindow
                 string suffix = theme == AppTheme.Dark ? "" : "-clair";
                 foreach (var tab in Tabs)
                 {
-                    if (theme == AppTheme.Light && tab.Key is not ("home" or "sticks" or "settings")) continue;
                     Navigate(tab.Key);
                     await Task.Delay(1100);
                     Save(this, Name(tab.Key + suffix));

@@ -256,8 +256,8 @@ public partial class MainWindow : Window, IShell
         double dx = from < 0 || to == from ? 0 : to > from ? 28 : -28;
         _previous = key;
         PageHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease });
-        PageShift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(dx, 0, TimeSpan.FromMilliseconds(320)) { EasingFunction = ease });
-        PageShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(dx == 0 ? 8 : 0, 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = ease });
+        PageShift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(dx, 0, Motion.Of(320)) { EasingFunction = ease });
+        PageShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(dx == 0 ? 8 : 0, 0, Motion.Of(300)) { EasingFunction = ease });
         if ((page as UserControl)?.Content is Panel blocks)
         {
             int i = 0;
@@ -265,12 +265,12 @@ public partial class MainWindow : Window, IShell
             {
                 if (block.Visibility != Visibility.Visible) continue;
                 if (i > 7) break;
-                var delay = TimeSpan.FromMilliseconds(35 * i++);
+                var delay = Motion.Of(35 * i++);
                 var shift = block.RenderTransform as TranslateTransform ?? new TranslateTransform();
                 block.RenderTransform = shift;
                 block.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { BeginTime = delay, EasingFunction = ease, FillBehavior = FillBehavior.Stop });
                 block.Opacity = 1;
-                shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(320)) { BeginTime = delay, EasingFunction = ease });
+                shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, Motion.Of(320)) { BeginTime = delay, EasingFunction = ease });
             }
         }
 
@@ -291,7 +291,7 @@ public partial class MainWindow : Window, IShell
             return;
         }
         NavPillShift.BeginAnimation(TranslateTransform.YProperty,
-            new DoubleAnimation(top, TimeSpan.FromMilliseconds(320)) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.25 } });
+            new DoubleAnimation(top, Motion.Of(320)) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.25 } });
     }
 
     private void OnRailClick(object sender, RoutedEventArgs e) => Navigate((string)((FrameworkElement)sender).Tag);
@@ -356,9 +356,9 @@ public partial class MainWindow : Window, IShell
         // « pop » de Seventh OS : translateY(14) scale(.98) → posé, 300 ms
         var ease = new QuinticEase { EasingMode = EasingMode.EaseOut };
         ModalHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
-        ModalScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.98, 1, TimeSpan.FromMilliseconds(300)) { EasingFunction = ease });
-        ModalScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.98, 1, TimeSpan.FromMilliseconds(300)) { EasingFunction = ease });
-        ModalShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = ease });
+        ModalScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.98, 1, Motion.Of(300)) { EasingFunction = ease });
+        ModalScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.98, 1, Motion.Of(300)) { EasingFunction = ease });
+        ModalShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(14, 0, Motion.Of(300)) { EasingFunction = ease });
     }
 
     public void CloseModal()
@@ -496,7 +496,7 @@ public partial class MainWindow : Window, IShell
         DeviceLinkIcon.Visibility = connected ? Visibility.Visible : Visibility.Collapsed;
         if (connected)
             DeviceLinkIcon.Data = (Geometry)FindResource(device!.Connection == ConnectionType.Usb ? "Icon.Usb" : "Icon.Bluetooth");
-        DeviceIcon.SetResourceReference(Control.ForegroundProperty, connected ? "Highlight" : "Text.Tertiary");
+        DeviceIcon.SetResourceReference(Control.ForegroundProperty, connected ? "Accent.Mark" : "Text.Tertiary");
         _home.OnDeviceChanged(device);
     }
 

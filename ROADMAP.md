@@ -92,3 +92,8 @@ Légende : ✅ fait · 🧪 fait, à tester en jeu · ⬜ à faire
 - ✅ Barre de touches en bas de l'écran (✕ valider, ○ retour, L1 / R1 onglets, Ctrl + K) · transitions d'onglet en glissé + fondu, fenêtres qui apparaissent en « pop »
 - ✅ Lanceur plein écran, clavier virtuel, écran d'ouverture et notifications redessinés · thème sombre et accent citron par défaut (le clair reste disponible)
 - ✅ Vérification visuelle : `--demo --capture=dossier` photographie chaque écran en PNG
+
+## Version 0.8.1
+- ✅ Animations réduites : le réglage de Windows est respecté (fondus gardés, mouvements et intro supprimés) ; `--reduced-motion` pour l'essayer
+- ✅ Thème clair : accent assombri pour les courbes, icônes et liserés · sélecteur de thème toujours à jour · titres accentués dégagés
+- 🧪 La manette ne pilote plus le lanceur quand il passe en arrière-plan

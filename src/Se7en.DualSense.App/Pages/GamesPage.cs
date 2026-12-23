@@ -141,7 +141,7 @@ public sealed class GamesPage : UserControl
         bd.SetValue(Border.PaddingProperty, new Thickness(12, 10, 12, 10));
         bd.SetValue(Border.BorderThicknessProperty, new Thickness(1));
         bd.SetResourceReference(Border.BackgroundProperty, selected ? "Surface.Raised" : "Surface.Card");
-        bd.SetResourceReference(Border.BorderBrushProperty, selected ? "Accent" : "Border.Hairline");
+        bd.SetResourceReference(Border.BorderBrushProperty, selected ? "Accent.Mark" : "Border.Hairline");
         var cp = new FrameworkElementFactory(typeof(ContentPresenter));
         bd.AppendChild(cp);
         t.VisualTree = bd;
@@ -333,10 +333,10 @@ public sealed class GamesPage : UserControl
         }
         if (cover.Background == null)
         {
-            cover.SetResourceReference(Border.BackgroundProperty, "Ink");
+            cover.SetResourceReference(Border.BackgroundProperty, "Shell.Key");
             var initial = new TextBlock { Text = g.Name[..1].ToUpperInvariant(), FontSize = 72, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             initial.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Display");
-            initial.SetResourceReference(TextBlock.ForegroundProperty, "Highlight");
+            initial.SetResourceReference(TextBlock.ForegroundProperty, "Accent.Mark");
             cover.Child = initial;
         }
 

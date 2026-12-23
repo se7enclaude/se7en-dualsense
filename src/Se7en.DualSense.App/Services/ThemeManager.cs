@@ -125,6 +125,10 @@ public static class ThemeManager
         d["Accent.Hover"] = Frozen(lightAccent ? Mix(baseColor, Colors.White, 0.18) : Mix(baseColor, Colors.White, 0.15));
         d["Accent.Press"] = Frozen(Mix(baseColor, Colors.Black, 0.2));
         d["Accent.Soft"] = Frozen(soft);
+        // Accent dessiné sur le fond (courbes, icônes, liserés) : assombri en thème clair s'il est trop pâle
+        var mark = !dark && lightAccent ? Mix(baseColor, Colors.Black, 0.45) : baseColor;
+        d["Color.AccentMark"] = mark;
+        d["Accent.Mark"] = Frozen(mark);
         d["Accent.Line"] = Frozen(dark ? Mix(baseColor, Colors.White, 0.3) : Mix(baseColor, Colors.Black, 0.3));
         d["OnAccent"] = Frozen(onAccent);
         // Ombre « 0 3px 0 » du bouton principal : l'accent assombri (color-mix 45 % avec le noir)
@@ -247,6 +251,7 @@ public sealed class AppSettings
 
     public static void Save()
     {
+        if (App.CaptureDir != null) return; // visite de captures : les réglages de l'utilisateur ne bougent pas
         try
         {
             System.IO.Directory.CreateDirectory(Directory);
